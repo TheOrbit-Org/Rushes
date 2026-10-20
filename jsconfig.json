@@ -2,7 +2,9 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@orbit-sdk/nextjs": ["./lib/orbit.js"],
+      "@orbit/nextjs": ["./lib/orbit.js"]
     }
   }
 }

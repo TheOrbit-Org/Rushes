@@ -36,6 +36,14 @@ import OnlinePresence from '../components/social/OnlinePresence';
 import ConnectionStatusBanner from '../components/ConnectionStatusBanner';
 import GlobalCallOverlay from '../components/GlobalCallOverlay';
 import { Analytics } from '@vercel/analytics/react';
+import { initOrbit, Orbit, OrbitErrorBoundary } from '@orbit-sdk/nextjs';
+
+if (process.env.NEXT_PUBLIC_ORBIT_DSN) {
+  initOrbit({
+    dsn: process.env.NEXT_PUBLIC_ORBIT_DSN,
+    environment: process.env.NODE_ENV || 'production',
+  });
+}
 
 const pageVariants = {
   initial: { opacity: 0, y: 12 },
@@ -149,6 +157,15 @@ function AppInner({ Component, pageProps, router }) {
   useEffect(() => {
     dispatch(fetchCurrentUser());
   }, [dispatch]);
+
+  // Sync user with Orbit Observability
+  useEffect(() => {
+    if (user) {
+      Orbit.setUser({ id: user.id || user._id, email: user.email, username: user.name || user.username });
+    } else {
+      Orbit.setUser(null);
+    }
+  }, [user]);
 
   // Handle auth query params (e.g. ?authError=... ?authSuccess=...)
   useEffect(() => {
@@ -374,10 +391,12 @@ export default function App(props) {
   return (
     <SessionProvider session={pageProps?.session}>
       <Provider store={store}>
-        <ErrorBoundary>
-          <ConnectionStatusBanner />
-          <AppInner {...props} />
-        </ErrorBoundary>
+        <OrbitErrorBoundary>
+          <ErrorBoundary>
+            <ConnectionStatusBanner />
+            <AppInner {...props} />
+          </ErrorBoundary>
+        </OrbitErrorBoundary>
       </Provider>
     </SessionProvider>
   );
