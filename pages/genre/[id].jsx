@@ -3,7 +3,6 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import { motion } from "framer-motion";
 import MovieCard from "../../components/MovieCard";
-import Navbar from "../../components/Navbar";
 import { fetchByGenre } from "../../lib/tmdb";
 import { ArrowLeftIcon } from "@hugeicons/core-free-icons";
 import AppIcon from "../../components/AppIcon";
@@ -66,7 +65,6 @@ export default function GenrePage({ genreId, genreName, initialMovies }) {
       <Head>
         <title>{genreName} Movies - Rushes</title>
       </Head>
-      <Navbar />
 
       <main className="min-h-screen bg-black text-white pt-24 pb-20">
         <div className="mx-auto max-w-7xl px-4 md:px-8">

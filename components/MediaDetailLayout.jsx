@@ -60,18 +60,19 @@ export default function MediaDetailLayout({
   const bgUrl = (p) => p?.startsWith("http") ? p : `/tmdb-proxy/w780${p}`;
 
   React.useEffect(() => {
+    const sampleUrl = (p) => p?.startsWith("http") ? p : `/tmdb-proxy/w300${p}`;
     const img = new window.Image();
     img.crossOrigin = "anonymous";
-    img.src = bgUrl(bgImage);
+    img.src = sampleUrl(bgImage);
     img.onload = () => {
       try {
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
-        canvas.width = canvas.height = 80;
-        ctx.drawImage(img, 0, 0, 80, 80);
-        const data = ctx.getImageData(0, 0, 80, 80).data;
+        canvas.width = canvas.height = 40;
+        ctx.drawImage(img, 0, 0, 40, 40);
+        const data = ctx.getImageData(0, 0, 40, 40).data;
         let r = 0, g = 0, b = 0, count = 0;
-        for (let i = 0; i < data.length; i += 24) {
+        for (let i = 0; i < data.length; i += 16) {
           r += data[i]; g += data[i + 1]; b += data[i + 2]; count++;
         }
         if (count > 0) setDominantColor(`${Math.round(r / count)}, ${Math.round(g / count)}, ${Math.round(b / count)}`);

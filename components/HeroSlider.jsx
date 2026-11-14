@@ -68,22 +68,23 @@ export default function HeroSlider({ slides = [], onPlayTrailer, wishlist = [], 
     }, [slide]);
 
     const videoKey = fetchedKey;
-    const bgUrl = (p) => p?.startsWith("http") ? p : `/tmdb-proxy/original${p}`;
+    const bgUrl = (p) => p?.startsWith("http") ? p : `/tmdb-proxy/w1280${p}`;
+    const sampleUrl = (p) => p?.startsWith("http") ? p : `/tmdb-proxy/w300${p}`;
 
-    // ΓöÇΓöÇ Dominant colour ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    // ── Dominant colour ────────────────────────────────────────────────────────
     useEffect(() => {
         const img = new window.Image();
         img.crossOrigin = "anonymous";
-        img.src = bgUrl(bgImage);
+        img.src = sampleUrl(bgImage);
         img.onload = () => {
             try {
                 const canvas = document.createElement("canvas");
                 const ctx = canvas.getContext("2d");
-                canvas.width = canvas.height = 80;
-                ctx.drawImage(img, 0, 0, 80, 80);
-                const data = ctx.getImageData(0, 0, 80, 80).data;
+                canvas.width = canvas.height = 40;
+                ctx.drawImage(img, 0, 0, 40, 40);
+                const data = ctx.getImageData(0, 0, 40, 40).data;
                 let r = 0, g = 0, b = 0, count = 0;
-                for (let i = 0; i < data.length; i += 24) {
+                for (let i = 0; i < data.length; i += 16) {
                     r += data[i]; g += data[i + 1]; b += data[i + 2]; count++;
                 }
                 if (count > 0) setDominant([Math.round(r / count), Math.round(g / count), Math.round(b / count)]);
@@ -200,15 +201,33 @@ export default function HeroSlider({ slides = [], onPlayTrailer, wishlist = [], 
         try { muted ? ytPlayer.current.mute() : ytPlayer.current.unMute(); ytPlayer.current.setVolume(volume); } catch (e) { }
     }, [muted, volume]);
 
-    // ΓöÇΓöÇ Parallax ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    // ── Parallax (rAF-throttled to avoid layout thrashing & 120Hz React re-renders) ──
     useEffect(() => {
-        const fn = (e) => {
-            if (!sectionRef.current) return;
+        let frameId = null;
+        let latestEvent = null;
+
+        const updateParallax = () => {
+            if (!sectionRef.current || !latestEvent) return;
             const rect = sectionRef.current.getBoundingClientRect();
-            setParallax({ x: (e.clientX - rect.left) / rect.width - 0.5, y: (e.clientY - rect.top) / rect.height - 0.5 });
+            setParallax({ 
+                x: (latestEvent.clientX - rect.left) / rect.width - 0.5, 
+                y: (latestEvent.clientY - rect.top) / rect.height - 0.5 
+            });
+            frameId = null;
         };
-        window.addEventListener("mousemove", fn);
-        return () => window.removeEventListener("mousemove", fn);
+
+        const fn = (e) => {
+            latestEvent = e;
+            if (!frameId) {
+                frameId = requestAnimationFrame(updateParallax);
+            }
+        };
+
+        window.addEventListener("mousemove", fn, { passive: true });
+        return () => {
+            window.removeEventListener("mousemove", fn);
+            if (frameId) cancelAnimationFrame(frameId);
+        };
     }, []);
 
     // ΓöÇΓöÇ Slide timings ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ

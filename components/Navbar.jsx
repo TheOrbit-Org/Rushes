@@ -1,7 +1,7 @@
 // components/Navbar.jsx
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -33,6 +33,23 @@ export default function Navbar() {
   const [notifications, setNotifications] = useState([]);
   const [unreadMessages, setUnreadMessages] = useState(0);
   const unreadCount = notifications.filter((item) => !item.read).length;
+  const menuRef = useRef(null);
+
+  // Close user profile dropdown on click outside
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleClickOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
+    };
+  }, [menuOpen]);
 
   const handleStartParty = () => {
     router.push(`/watch-party`);
@@ -148,7 +165,7 @@ export default function Navbar() {
 
             {/* Auth */}
             {user ? (
-              <div className="relative">
+              <div className="relative" ref={menuRef}>
                 <button onClick={() => setMenuOpen((o) => !o)}
                   className="w-9 h-9 rounded-full bg-gradient-to-br from-accent to-accent-dark flex items-center justify-center text-white font-bold text-sm border-2 border-white/10 hover:border-white/30 transition-all overflow-hidden relative"
                 >

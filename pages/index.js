@@ -120,6 +120,7 @@ export default function Home({
   fantasy = [],
   openTrailer,
   openAuth,
+  addToWishlist,
 }) {
   const user = useSelector(selectUser);
   const wishlist = useSelector(selectWatchlist);
@@ -219,7 +220,7 @@ export default function Home({
 
   const rowProps = {
     wishlist,
-    addToWishlist: () => { },
+    addToWishlist,
     openAuth,
     onPlayTrailer: openTrailer,
     nowPlayingIds,
@@ -242,7 +243,7 @@ export default function Home({
             style={{ scale: heroScale, opacity: heroOpacity, y: heroY }} 
             className="sticky top-0 w-full z-0 origin-top"
           >
-            <HeroSlider slides={heroSlides} onPlayTrailer={openTrailer} openAuth={openAuth} />
+            <HeroSlider slides={heroSlides} onPlayTrailer={openTrailer} openAuth={openAuth} wishlist={wishlist} addToWishlist={addToWishlist} />
           </motion.div>
 
           <div className="relative z-10 w-full bg-[#050505] rounded-t-[40px] md:rounded-t-[60px] shadow-[0_-30px_60px_rgba(0,0,0,0.8)] -mt-10 md:-mt-16 pt-10 md:pt-16 pb-10 border-t border-white/5">
@@ -432,7 +433,13 @@ function sortByNewest(items) {
   });
 }
 
-export async function getServerSideProps() {
+export async function getServerSideProps({ res }) {
+  if (res) {
+    res.setHeader(
+      "Cache-Control",
+      "public, s-maxage=180, stale-while-revalidate=600"
+    );
+  }
   try {
     const [
       trendingRaw,

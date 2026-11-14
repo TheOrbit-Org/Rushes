@@ -14,6 +14,8 @@ function SwipeCard({ movie, onSwipeLeft, onSwipeRight, active }) {
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-200, 200], [-10, 10]);
   const opacity = useTransform(x, [-200, -100, 0, 100, 200], [0, 1, 1, 1, 0]);
+  const wantOpacity = useTransform(x, [50, 100], [0, 1]);
+  const skipOpacity = useTransform(x, [-50, -100], [0, 1]);
   
   const handleDragEnd = (event, info) => {
     const offset = info.offset.x;
@@ -48,10 +50,10 @@ function SwipeCard({ movie, onSwipeLeft, onSwipeRight, active }) {
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent pointer-events-none" />
       
       {/* Vibe indicators while dragging */}
-      <motion.div style={{ opacity: useTransform(x, [50, 100], [0, 1]) }} className="absolute top-8 left-8 border-4 border-green-500 text-green-500 font-black text-4xl px-4 py-2 rounded-xl rotate-[-15deg] uppercase">
+      <motion.div style={{ opacity: wantOpacity }} className="absolute top-8 left-8 border-4 border-green-500 text-green-500 font-black text-4xl px-4 py-2 rounded-xl rotate-[-15deg] uppercase">
         Want
       </motion.div>
-      <motion.div style={{ opacity: useTransform(x, [-50, -100], [0, 1]) }} className="absolute top-8 right-8 border-4 border-red-500 text-red-500 font-black text-4xl px-4 py-2 rounded-xl rotate-[15deg] uppercase">
+      <motion.div style={{ opacity: skipOpacity }} className="absolute top-8 right-8 border-4 border-red-500 text-red-500 font-black text-4xl px-4 py-2 rounded-xl rotate-[15deg] uppercase">
         Skip
       </motion.div>
 

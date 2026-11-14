@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import Head from 'next/head';
 import { useSession } from 'next-auth/react';
 import useSWR from 'swr';
-import Navbar from '@/components/Navbar';
 import { ShieldAlert, Trash2, RotateCcw, Ban, CheckCircle, AlertTriangle } from 'lucide-react';
 import { toast } from '@/components/ui/Toaster';
 
@@ -10,7 +9,7 @@ const fetcher = (url) => fetch(url).then((res) => res.json());
 
 export default function AdminReviewPage() {
   const { data: session } = useSession();
-  
+
   // Fetch real requests from backend
   const { data, error, mutate } = useSWR('/api/admin/reviews', fetcher);
   const requests = data?.requests || [];
@@ -19,17 +18,17 @@ export default function AdminReviewPage() {
   const handleAction = async (id, actionType) => {
     // Optimistic UI update
     mutate({ requests: requests.filter(req => req.id !== id) }, false);
-    
+
     try {
       const res = await fetch('/api/admin/reviews', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: actionType, postId: id }),
       });
-      
+
       const result = await res.json();
       if (!res.ok) throw new Error(result.error || 'Failed to process action');
-      
+
       if (actionType === 'restore') {
         toast({ type: 'success', message: 'Post restored successfully.' });
       } else if (actionType === 'delete') {
@@ -37,7 +36,7 @@ export default function AdminReviewPage() {
       } else if (actionType === 'ban') {
         toast({ type: 'error', message: 'User banned and post deleted.' });
       }
-      
+
       // Revalidate to ensure backend sync
       mutate();
     } catch (err) {
@@ -63,8 +62,7 @@ export default function AdminReviewPage() {
   return (
     <div className="min-h-screen bg-[#050505] text-white">
       <Head><title>Admin Review | Rushes</title></Head>
-      <Navbar />
-      
+
       <main className="container mx-auto px-4 pt-24 pb-20 max-w-5xl">
         <div className="flex items-center gap-3 mb-8">
           <div className="p-3 bg-red-500/10 rounded-xl border border-red-500/20 shadow-[0_0_20px_rgba(239,68,68,0.2)]">
@@ -114,21 +112,21 @@ export default function AdminReviewPage() {
                       </td>
                       <td className="p-4 align-top text-right">
                         <div className="flex items-center justify-end gap-2 opacity-100 sm:opacity-50 group-hover:opacity-100 transition-opacity">
-                          <button 
+                          <button
                             onClick={() => handleAction(req.id, 'restore')}
                             className="p-2 bg-green-500/10 text-green-500 hover:bg-green-500 hover:text-white rounded-lg transition"
                             title="Restore Post"
                           >
                             <RotateCcw className="w-4 h-4" />
                           </button>
-                          <button 
+                          <button
                             onClick={() => handleAction(req.id, 'delete')}
                             className="p-2 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white rounded-lg transition"
                             title="Permanently Delete"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
-                          <button 
+                          <button
                             onClick={() => handleAction(req.id, 'ban')}
                             className="p-2 bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white rounded-lg transition"
                             title="Ban User"

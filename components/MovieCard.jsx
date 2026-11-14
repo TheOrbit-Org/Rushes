@@ -74,14 +74,6 @@ export default function MovieCard({ item, friendActivity = [] }) {
 
   const handleLeave = () => { clearTimeout(hoverTimer.current); setHovered(false); };
 
-  const handleTouch = (e) => {
-    // If not hovered, prevent navigation and show hover state
-    if (!hovered) {
-      e.preventDefault();
-      handleEnter();
-    }
-  };
-
   const handleWishlist = (e) => {
     e.preventDefault(); e.stopPropagation();
     if (!user) { dispatch(openAuthModal("login")); return; }
@@ -124,7 +116,7 @@ export default function MovieCard({ item, friendActivity = [] }) {
     <div ref={cardRef} className="relative overflow-visible"
       onMouseEnter={handleEnter} onMouseLeave={handleLeave}>
 
-      <Link href={href} onClick={handleTouch}>
+      <Link href={href}>
         <motion.div
           layoutId={`poster-${item.id}`}
           className="poster-card w-full aspect-[2/3] rounded-card overflow-hidden"

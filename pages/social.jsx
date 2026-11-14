@@ -3,7 +3,6 @@ import Head from 'next/head';
 import { useSession } from 'next-auth/react';
 import useSWRInfinite from 'swr/infinite';
 import { Sparkles, Users, Flame, Bookmark } from 'lucide-react';
-import Navbar from '@/components/Navbar';
 import PostCard from '@/components/social/PostCard';
 import CreatePost from '@/components/social/CreatePost';
 import TrendingSidebar from '@/components/social/TrendingSidebar';
@@ -135,8 +134,6 @@ export default function SocialFeed() {
       <Head>
         <title>Rushes | Social</title>
       </Head>
-      
-      <Navbar />
 
       <main className="container mx-auto px-4 pt-24 pb-20 md:pb-8">
         <div className="flex justify-center gap-8 relative">

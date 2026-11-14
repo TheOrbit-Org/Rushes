@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import Head from 'next/head';
-import Navbar from '@/components/Navbar';
 import Link from 'next/link';
 import { Film, Users, PlayCircle, Radio, Plus, ShieldCheck, AlertTriangle, Lock } from 'lucide-react';
 import useSWR from 'swr';
@@ -49,7 +48,6 @@ export default function WatchPartyLanding() {
   return (
     <div className="min-h-screen bg-[#050505] text-white overflow-x-hidden">
       <Head><title>Watch Party Hub | Rushes</title></Head>
-      <Navbar />
       
       <main className="container mx-auto px-4 pt-24 pb-24 md:pb-20 max-w-6xl">
         

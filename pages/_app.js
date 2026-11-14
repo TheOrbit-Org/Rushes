@@ -78,29 +78,14 @@ function AppInner({ Component, pageProps, router }) {
     }
   }, []);
 
-  // Route change loading with ClapperLoader and a robust fallback
+  // Route change loading with ClapperLoader
   useEffect(() => {
-    const handleStart = (url) => {
+    const handleStart = () => {
       setRouteLoading(true);
-      targetUrlRef.current = url;
-      
-      // Safeguard: If routing hangs for more than 5 seconds (e.g. mobile connectivity or chunk error),
-      // force a hard navigation to bypass Next.js client-side routing crash.
-      if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
-      loadTimeoutRef.current = setTimeout(() => {
-        if (targetUrlRef.current) {
-          window.location.href = targetUrlRef.current;
-        }
-      }, 5000);
     };
     
     const handleDone = () => {
       setRouteLoading(false);
-      targetUrlRef.current = null;
-      if (loadTimeoutRef.current) {
-        clearTimeout(loadTimeoutRef.current);
-        loadTimeoutRef.current = null;
-      }
     };
     
     router.events.on('routeChangeStart', handleStart);
@@ -110,7 +95,6 @@ function AppInner({ Component, pageProps, router }) {
       router.events.off('routeChangeStart', handleStart);
       router.events.off('routeChangeComplete', handleDone);
       router.events.off('routeChangeError', handleDone);
-      if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
     };
   }, [router]);
 
@@ -300,16 +284,6 @@ function AppInner({ Component, pageProps, router }) {
       </div>
     );
   }
-
-  if (!initialized) {
-    return (
-      <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black">
-        <div className="w-12 h-12 border-4 border-white/10 border-t-red-600 rounded-full animate-spin" />
-      </div>
-    );
-  }
-
-
 
   return (
     <>

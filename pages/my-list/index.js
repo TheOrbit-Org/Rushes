@@ -18,7 +18,7 @@ function recentContext(item) {
 }
 
 export default function MyListPage({ wishlist = [], addToWishlist, user, openAuth }) {
-  if (!user) {
+  if (!user && wishlist.length === 0) {
     return (
       <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center gap-4 pt-20">
         <Head><title>My List — Rushes</title></Head>
@@ -40,6 +40,17 @@ export default function MyListPage({ wishlist = [], addToWishlist, user, openAut
       <Head><title>My List — Rushes</title></Head>
 
       <div className="max-w-6xl mx-auto">
+        {!user && wishlist.length > 0 && (
+          <div className="mb-6 flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-neutral-300">
+            <span>Viewing your temporary guest list. Sign in to save and sync across devices.</span>
+            <button
+              onClick={openAuth}
+              className="ml-4 rounded-xl bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-500 transition"
+            >
+              Sign In
+            </button>
+          </div>
+        )}
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-6">
           <div>
             <h1 className="text-3xl font-bold mb-2">❤️ My List</h1>
@@ -90,7 +101,7 @@ export default function MyListPage({ wishlist = [], addToWishlist, user, openAut
                   ) : null}
                   <button
                     onClick={() => addToWishlist({ id: item.mediaId || item.id, media_type: item.mediaType || item.media_type, ...item })}
-                    className="absolute top-2 right-2 bg-black/60 backdrop-blur-sm w-8 h-8 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition hover:bg-red-600/60"
+                    className="absolute top-2 right-2 bg-black/60 backdrop-blur-sm w-8 h-8 rounded-full flex items-center justify-center opacity-100 md:opacity-0 md:group-hover:opacity-100 transition hover:bg-red-600/60"
                   >
                     ✕
                   </button>

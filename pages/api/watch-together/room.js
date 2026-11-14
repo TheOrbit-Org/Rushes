@@ -27,12 +27,18 @@ export default async function handler(req, res) {
     await connectDB();
     const mongoRoom = await WatchRoom.findOne({ roomId }).lean();
 
+    // Strip plaintext password to prevent security leaks
+    const { password: _pw, ...safeMongoRoom } = mongoRoom || {};
+
     // Merge them
     const mergedRoom = {
-      ...backendRes.data.room,
-      ...mongoRoom
+      ...backendRes.data?.room,
+      ...safeMongoRoom,
+      hasPassword: Boolean(_pw || backendRes.data?.room?.password),
     };
-    if (backendRes.data.room) {
+    delete mergedRoom.password;
+
+    if (backendRes.data?.room) {
       backendRes.data.room = mergedRoom;
     } else {
       backendRes.data = { room: mergedRoom };

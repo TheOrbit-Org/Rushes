@@ -20,11 +20,17 @@ export default function OnlinePresence() {
             }
         };
 
-        // Set online
-        updatePresence(true);
+        // Set online on load
+        if (document.visibilityState === 'visible') {
+            updatePresence(true);
+        }
 
-        // Heartbeat every 30s
-        const interval = setInterval(() => updatePresence(true), 30000);
+        // Heartbeat only when tab is visible (prevents background tab DB write storms)
+        const interval = setInterval(() => {
+            if (document.visibilityState === 'visible') {
+                updatePresence(true);
+            }
+        }, 45000);
 
         // Set offline on unload
         const handleVisibilityChange = () => {

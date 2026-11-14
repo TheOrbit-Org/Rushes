@@ -64,8 +64,14 @@ export default function SearchPage() {
     const [loading, setLoading] = useState(false);
     const [results, setResults] = useState([]);
     const [selectedGenre, setSelectedGenre] = useState("");
-    const [debounceTimer, setDebounceTimer] = useState(null);
     const [intent, setIntent] = useState(null);
+
+    // Sync query from URL params if present (e.g. from SmartSearch redirect)
+    useEffect(() => {
+        if (router.isReady && typeof router.query.q === "string") {
+            setQuery(router.query.q);
+        }
+    }, [router.isReady, router.query.q]);
 
     const searchAll = useCallback(async (q, genreId) => {
         if (!q || q.length < 1) {
@@ -88,16 +94,11 @@ export default function SearchPage() {
     }, []);
 
     useEffect(() => {
-        if (debounceTimer) clearTimeout(debounceTimer);
-
         const timer = setTimeout(() => {
             searchAll(query, selectedGenre);
         }, 300);
 
-        setDebounceTimer(timer);
-        return () => {
-            if (debounceTimer) clearTimeout(debounceTimer);
-        };
+        return () => clearTimeout(timer);
     }, [query, selectedGenre, searchAll]);
 
     const displayedResults = results; // API handles genre filtering for discover, but for regular search we also do it below just in case

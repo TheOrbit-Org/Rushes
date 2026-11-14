@@ -230,8 +230,8 @@ export default function AuthWidget({ open, onClose, onLogin, externalFeedback })
             <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
               {mode !== "forgot" && (
                 <div className="flex flex-col gap-3">
-                  <SocialButton provider="google" icon={<AppIcon icon={GoogleIcon} size={14} />} label="Continue with Google" disabled={!termsAccepted} />
-                  <SocialButton provider="github" icon={<AppIcon icon={GithubIcon} size={14} />} label="Continue with GitHub" disabled={!termsAccepted} />
+                  <SocialButton provider="google" icon={<AppIcon icon={GoogleIcon} size={14} />} label="Continue with Google" disabled={mode === "signup" && !termsAccepted} />
+                  <SocialButton provider="github" icon={<AppIcon icon={GithubIcon} size={14} />} label="Continue with GitHub" disabled={mode === "signup" && !termsAccepted} />
                   <div className="flex items-center gap-3 py-1">
                     <div className="h-px flex-1 bg-white/10" />
                     <span className="text-xs uppercase tracking-[0.2em] text-neutral-500">or</span>
@@ -326,7 +326,7 @@ export default function AuthWidget({ open, onClose, onLogin, externalFeedback })
                 </div>
               )}
 
-              {mode !== "forgot" && (
+              {mode === "signup" && (
                 <ExpandableTerms isChecked={termsAccepted} setIsChecked={setTermsAccepted} />
               )}
 
@@ -345,7 +345,7 @@ export default function AuthWidget({ open, onClose, onLogin, externalFeedback })
                 )}
               </AnimatePresence>
 
-              <button type="submit" disabled={loading || (mode !== "forgot" && !termsAccepted)}
+              <button type="submit" disabled={loading || (mode === "signup" && !termsAccepted)}
                 className="mt-1 bg-accent hover:bg-accent-dark disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-xl transition-all hover:shadow-glow-red text-sm">
                 {loading ? (
                   <span className="flex items-center justify-center gap-2">
