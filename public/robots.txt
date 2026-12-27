@@ -1,4 +1,15 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /settings
+Disallow: /messages/
+Disallow: /profile
+Disallow: /my-list
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+Disallow: /login
+Disallow: /register
 
 Sitemap: https://rushes.theorbit.in/sitemap.xml
